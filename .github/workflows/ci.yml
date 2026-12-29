@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install build & test tools (no-save)
+        run: npm install --no-save --no-audit --no-fund typescript esbuild
+
+      - name: Verify prebuilt dist matches src
+        run: |
+          npm run build
+          if ! git diff --exit-code dist/; then
+            echo "::error::dist/ is out of date with src/. Run 'npm run build' and commit the updated dist/ files."
+            exit 1
+          fi
+          if [ -n "$(git status --porcelain dist/)" ]; then
+            echo "::error::Untracked files generated in dist/. Run 'npm run build' and commit them."
+            exit 1
+          fi
+
+      - name: Run unit tests
+        run: npm test
