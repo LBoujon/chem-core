@@ -1,6 +1,6 @@
 {
   "name": "chem-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared computational chemistry input builder, elements metadata, units, and theme tokens for Eigenblick and Radicraft.",
   "type": "module",
   "main": "./dist/index.js",
@@ -34,7 +34,6 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "prepare": "npm run build",
     "test": "esbuild tests/core.test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/core.test.mjs && node node_modules/.cache/core.test.mjs",
     "typecheck": "tsc --noEmit"
   },
