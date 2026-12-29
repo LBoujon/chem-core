@@ -1,0 +1,10 @@
+export type EnergyUnit = 'kcal' | 'kj' | 'hartree' | 'ev';
+export declare const HARTREE_TO_KCAL = 627.5094740631;
+export declare const HARTREE_TO_KJ = 2625.4996394799;
+export declare const HARTREE_TO_EV = 27.211386245988;
+export declare const BOHR_TO_ANGSTROM = 0.529177210903;
+export declare const ANGSTROM_TO_BOHR: number;
+export declare function convertEnergy(hartreeDelta: number, unit: EnergyUnit): number;
+export declare function energyUnitLabel(unit: EnergyUnit): string;
+export declare function formatEnergy(value: number, unit: EnergyUnit): string;
+export declare function formatHartree(value?: number): string;
