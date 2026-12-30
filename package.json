@@ -1,6 +1,6 @@
 {
   "name": "chem-core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Shared computational chemistry input builder, elements metadata, units, and theme tokens for Eigenblick and Radicraft.",
   "type": "module",
   "main": "./dist/index.js",
@@ -25,6 +25,10 @@
     "./shortcuts": {
       "types": "./dist/shortcuts.d.ts",
       "default": "./dist/shortcuts.js"
+    },
+    "./pngMeta": {
+      "types": "./dist/pngMeta.d.ts",
+      "default": "./dist/pngMeta.js"
     },
     "./units": {
       "types": "./dist/units.d.ts",

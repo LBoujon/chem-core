@@ -6,9 +6,11 @@ import {
   convertEnergy,
   DARK_DEFAULTS,
   detect3DFragments,
+  extractPngITxtBytes,
   formatShortcutKey,
   getAtomicNumber,
   getResolvedPalette,
+  injectPngITxtBytes,
   isMetalOrHeavyElement,
   LIGHT_DEFAULTS,
   normalizeKeyEvent,
@@ -208,4 +210,16 @@ test('shortcuts helpers handle AltGraph, formatting, conflict swapping, and sani
   const sanitized = sanitizeShortcutMap({ a: 'Ctrl+K', b: 'ctrl+k' }, actions, { a: 'q', b: 'e' });
   assert.equal(sanitized.a, 'ctrl+k');
   assert.equal(sanitized.b, 'e');
+});
+
+test('pngMeta embeds and extracts UTF-8 iTXt metadata roundtrip', () => {
+  const minimalPng = new Uint8Array(45);
+  minimalPng.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0); // PNG signature
+  minimalPng.set([0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52], 8); // IHDR
+  minimalPng.set([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82], 33); // IEND
+  const payload = JSON.stringify({ app: 'Eigenblick', name: 'H₂O', atoms: 3 });
+  const withMeta = injectPngITxtBytes(minimalPng, 'EigenblickProject', payload);
+  assert.ok(withMeta.length > minimalPng.length);
+  assert.equal(extractPngITxtBytes(withMeta, 'EigenblickProject'), payload);
+  assert.equal(extractPngITxtBytes(withMeta, 'OtherKey'), null);
 });
