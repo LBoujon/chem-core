@@ -6,10 +6,14 @@ import {
   convertEnergy,
   DARK_DEFAULTS,
   detect3DFragments,
+  formatShortcutKey,
   getAtomicNumber,
   getResolvedPalette,
   isMetalOrHeavyElement,
   LIGHT_DEFAULTS,
+  normalizeKeyEvent,
+  rebindShortcut,
+  sanitizeShortcutMap,
   SHARED_DARK_THEME_PRESETS,
   SHARED_LIGHT_THEME_PRESETS,
 } from '../src/index.ts';
@@ -181,4 +185,27 @@ test('shared themes expose 5 dark + 5 light presets and resolve custom overrides
   assert.equal(dark.side, DARK_DEFAULTS.side);
   const light = getResolvedPalette('light', { dark: {}, light: {} });
   assert.equal(light.accent, LIGHT_DEFAULTS.accent);
+});
+
+test('shortcuts helpers handle AltGraph, formatting, conflict swapping, and sanitization', () => {
+  const altGrBracket = normalizeKeyEvent({
+    key: '[',
+    code: 'BracketLeft',
+    ctrlKey: true,
+    metaKey: false,
+    altKey: true,
+    shiftKey: false,
+    getModifierState: (k) => k === 'AltGraph',
+  });
+  assert.equal(altGrBracket, '[');
+  assert.equal(formatShortcutKey('ctrl+shift+k'), 'Ctrl+Shift+K');
+  assert.equal(formatShortcutKey('ctrl+shift+k', ' + '), 'Ctrl + Shift + K');
+
+  const actions = ['a', 'b'] as const;
+  const swapped = rebindShortcut({ a: 'q', b: 'e' }, actions, 'a', 'e');
+  assert.deepEqual(swapped, { a: 'e', b: 'q' });
+
+  const sanitized = sanitizeShortcutMap({ a: 'Ctrl+K', b: 'ctrl+k' }, actions, { a: 'q', b: 'e' });
+  assert.equal(sanitized.a, 'ctrl+k');
+  assert.equal(sanitized.b, 'e');
 });
